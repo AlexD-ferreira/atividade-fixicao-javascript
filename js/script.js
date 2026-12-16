@@ -147,8 +147,29 @@ console.log("GTA VI:", buscarEstudio(jogosIniciais, "GTA VI"));
 
 console.log('EXERCÍCIO 5 (Desestruturação + Spread Imutável):');
 
+function registrarSessao(jogo, horasExtras){
+  const {horas} = jogo;
+   return {
+    ...jogo, horas: horas + horasExtras
+   };
+}
+const jogoAtualizado = registrarSessao(jogosIniciais[0], 3);
+
+console.log("Original:", jogosIniciais[0]); 
+console.log("Cópia atualizada:", jogoAtualizado); 
 
 
+    //////
+
+
+console.log('EXERCÍCIO 6 (Operador Rest ...):');
+
+function calcularMediaNotas(...notas){
+  const notasSmomadas = notas.reduce((acumulador,itemAtual) => acumulador + itemAtual , 0);
+  return (notasSmomadas / notas.length).toFixed(1);
+}
+
+console.log(calcularMediaNotas(9.5,8.0,7.5,10));
 /* ==========================================================================
    PARTE B • DOM, EVENTOS, FORMULÁRIOS & LOCALSTORAGE (INTERFACE GAMEVAULT)
    ==========================================================================
