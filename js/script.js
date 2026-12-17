@@ -37,6 +37,8 @@ const jogosIniciais = [
 ];
 
 
+
+
 /* ==========================================================================
    PARTE A • LÓGICA, FUNÇÕES, ARRAYS, ES6+ & ASSINCRONISMO (CONSOLE F12)
    ==========================================================================
@@ -113,7 +115,7 @@ classificarNota(5.4);
 console.log('EXERCÍCIO 2 (Encadeamento: filter + map):');
 
 const novosTitulos = jogosIniciais.filter((nomeJogos) => nomeJogos.horas > 20).map((nomeMaiusculo) => nomeMaiusculo.titulo.toUpperCase());
-console.log(novosTitulos);
+//console.log(novosTitulos);
 
       //////
 
@@ -148,11 +150,13 @@ console.log("GTA VI:", buscarEstudio(jogosIniciais, "GTA VI"));
 console.log('EXERCÍCIO 5 (Desestruturação + Spread Imutável):');
 
 function registrarSessao(jogo, horasExtras){
+  
   const {horas} = jogo;
    return {
     ...jogo, horas: horas + horasExtras
    };
 }
+
 const jogoAtualizado = registrarSessao(jogosIniciais[0], 3);
 
 console.log("Original:", jogosIniciais[0]); 
@@ -170,12 +174,26 @@ function calcularMediaNotas(...notas){
 }
 
 console.log(calcularMediaNotas(9.5,8.0,7.5,10));
+
+  ///
+
+console.log('EXERCÍCIO 7 (Assincronismo & Event Loop):');
+
+function simularBackupNuvem(quantidade){
+  console.log("1. Iniciando backup na nuvem...");
+  setTimeout(() => {
+    console.log(`2. Backup de ${quantidade} jogos concluído com sucesso!`)
+  }, 2000);
+  console.log('3. Interface liberada enquanto o backup roda em segundo plano.')
+};
+
+simularBackupNuvem(jogosIniciais.length);
 /* ==========================================================================
    PARTE B • DOM, EVENTOS, FORMULÁRIOS & LOCALSTORAGE (INTERFACE GAMEVAULT)
    ==========================================================================
 
    EXERCÍCIO 8 (Carregamento com localStorage & Renderização no DOM):
-   - Leia a chave "gamevault_jogosIniciaiss" do localStorage com JSON.parse(). Se ainda
+   - Leia a chave "gamevault_jogos" do localStorage com JSON.parse(). Se ainda
      não houver nada salvo, inicie a biblioteca copiando [...jogosIniciais].
    - Crie uma função renderizarBiblioteca(lista) que:
      1. Limpa #lista-jogos e cria um <li class="jogo-item"> para cada jogo,
@@ -209,4 +227,62 @@ console.log(calcularMediaNotas(9.5,8.0,7.5,10));
 
 // Escreva a resolução da Parte B abaixo:
 
+// EXERCÍCIO 8 (Carregamento com localStorage & Renderização no DOM):
 
+
+// 1. Carrega os jogos do localStorage ou utiliza os jogos iniciais
+let biblioteca = JSON.parse(localStorage.getItem("gamevault_jogos")) || [...jogosIniciais];
+
+
+// 2. Função para renderizar a biblioteca
+
+
+function renderizarBiblioteca(lista) {
+    const listaJogos = document.getElementById("lista-jogos");
+
+    // Limpa a lista
+    listaJogos.innerHTML = "";
+
+    // Percorre cada jogo
+    lista.forEach(jogo => {
+        const li = document.createElement("li");
+        li.classList.add("jogo-item");
+
+        li.innerHTML = `
+            <strong>${jogo.titulo}</strong>
+            <p>Gênero: ${jogo.genero}</p>
+            <p>Horas jogadas: ${jogo.horas}</p>
+            <p>Nota: <span class="nota">${jogo.nota.toFixed(1)}</span></p>
+        `;
+
+        // Aplica classes conforme a nota
+        const nota = li.querySelector(".nota");
+
+        if (jogo.nota >= 8.5) {
+            nota.classList.add("alta");
+        } else if (jogo.nota < 6) {
+            nota.classList.add("baixa");
+        }
+
+        listaJogos.appendChild(li);
+    });
+
+    // 3. Atualiza os cards de resumo
+    const totalJogos = lista.length;
+
+    const totalHoras = lista.reduce((soma, jogo) => soma + jogo.horas, 0);
+
+    const mediaNotas = totalJogos > 0
+        ? lista.reduce((soma, jogo) => soma + jogo.nota, 0) / totalJogos
+        : 0;
+
+    document.getElementById("total-jogos").textContent = totalJogos;
+
+    document.getElementById("total-horas").textContent = totalHoras;
+
+    document.getElementById("media-notas").textContent = mediaNotas.toFixed(1);
+}
+
+
+// 4. Renderiza ao iniciar
+renderizarBiblioteca(biblioteca);
